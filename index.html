@@ -93,8 +93,11 @@
         busy = false;
       }, melt * 1000 + 50);
     };
-    if (!one) { next.currentTime = 0; if (at < 0) return start(); next.play().catch(() => {}); const t0 = performance.now();
-      return (function ripe() { next.readyState > 2 || performance.now() - t0 > 10000 ? start() : setTimeout(ripe, 100); })(); }
+    const sure = () => { const t0 = performance.now(); let k = 0; (function ripe() {
+      if (next.readyState > 2 || performance.now() - t0 > 60000) return start();
+      if (next.error && k++ % 20 === 0) { const t = next.currentTime; load(next, n); next.currentTime = t; }
+      next.play().catch(() => {}); setTimeout(ripe, 100); })(); };
+    if (!one) { next.currentTime = 0; return at < 0 ? start() : sure(); }
     const old = pair[shown], R = old.duration - old.from, t0 = performance.now();
     let t = old.currentTime + ahead, done = false;        // a little ahead of the old one: the jump takes a moment, and the melt starts when the old one has come there
     if (t > old.duration - 0.05) t = round(old) ? t - R : old.duration - 0.05;       // past the end: the same moment in the round's next turn (a visual that rests at its end: its last picture)
@@ -104,7 +107,7 @@
       ahead = Math.min(Math.max((performance.now() - t0) / 1000 + .05, .15), .6);
       const now = pair[shown]; let lead = next.currentTime - now.currentTime;
       if (round(now)) lead = ((lead % R) + R) % R;
-      setTimeout(start, lead < 1 ? lead * 1000 : 0);      // (the jump took longer than it aimed ahead: at once, a little behind)
+      setTimeout(sure, lead < 1 ? lead * 1000 : 0);      // (the jump took longer than it aimed ahead: at once, a little behind)
     };
     next.addEventListener('seeked', begin, { once: true }); setTimeout(begin, 1500);
   }
