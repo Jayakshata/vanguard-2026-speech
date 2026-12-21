@@ -93,7 +93,8 @@
         busy = false;
       }, melt * 1000 + 50);
     };
-    if (!one) { next.currentTime = 0; return start(); }
+    if (!one) { next.currentTime = 0; if (at < 0) return start(); next.play().catch(() => {}); const t0 = performance.now();
+      return (function ripe() { next.readyState > 2 || performance.now() - t0 > 10000 ? start() : setTimeout(ripe, 100); })(); }
     const old = pair[shown], R = old.duration - old.from, t0 = performance.now();
     let t = old.currentTime + ahead, done = false;        // a little ahead of the old one: the jump takes a moment, and the melt starts when the old one has come there
     if (t > old.duration - 0.05) t = round(old) ? t - R : old.duration - 0.05;       // past the end: the same moment in the round's next turn (a visual that rests at its end: its last picture)
