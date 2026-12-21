@@ -1,0 +1,21 @@
+const SCENES = [
+{ file: '01-logo.mp4', loop: true },
+{ file: '02-horizon.mp4', loop: false, from: 19 },
+{ file: '03-water.mp4', loop: true },
+{ file: '04-tamil.mp4', loop: false, from: 6 },
+{ file: '05-acc.mp4', loop: false, from: 21 },
+{ file: '06-lost.mp4', loop: false, from: 16 },
+{ file: '07-four.mp4', loop: false, from: 10 },
+{ file: '08-day.mp4', loop: false, from: 8 },
+{ file: '09-year.mp4', loop: false, from: 8, sync: true },
+{ file: '10-years.mp4', loop: false, from: 8, sync: true },
+{ file: '11-seven.mp4', loop: false, from: 10 },
+{ file: '12-impact-1.mp4', loop: false, from: 10 },
+{ file: '13-impact-2.mp4', loop: false, from: 10, sync: true, melt: 0.35 },
+{ file: '14-impact-3.mp4', loop: false, from: 10, sync: true, melt: 0.35 },
+{ file: '15-scale.mp4', loop: false, from: 10 },
+{ file: '16-neutral.mp4', loop: true, melt: 2 },
+{ file: '17-future.mp4', loop: false, from: 4 },
+{ file: '18-evening.mp4', loop: true },
+];
+const SHAPES = { 1: '16x9/', 2: '2x1/', 3: 'wall/' };

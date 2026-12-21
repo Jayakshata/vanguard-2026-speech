@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VANGUARD 2026 · speech</title>
+<meta name="claude:search" content="The visuals shown on the screen behind a speech at VANGUARD 2026, one at a time. Tap, click or press the space bar to melt to the next visual; in a review copy a line under the picture gives the press number and the words of the speech it belongs to. Dark, cinematic videos of water, a horizon of light, air cooled condensers and large figures of water conserved.">
+<style>
+  html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }      /* always shown whole, never stretched or cut (no ground of its own: the page is black, and a video that has no picture for a moment lets the one behind it show) */
+  video.back { opacity: 1; z-index: 0; }                   /* the one that has just handed its round over: it stays behind the new one for a moment */
+  video.under { opacity: 1; z-index: 1; }
+  video.next { opacity: .002; z-index: 2; }                /* the third, standing ready for its turn: drawn, so that its picture is there the moment it takes over, but not seen (1 in 500 changes no colour value of the picture, measured 21 Dec; never 0: a video that is not drawn has no picture ready) */
+  video.over { opacity: 1; z-index: 3; transition: opacity var(--melt, 1s) linear; }      /* the new visual melts in over the old one, in a second unless its "melt" says otherwise */
+  .idle { cursor: none; }
+  .review video { height: calc(100% - 7rem); }             /* a copy to look through: the picture leaves room for the line under it */
+  #cue { position: fixed; left: 0; right: 0; bottom: 0; height: 7rem; z-index: 3; box-sizing: border-box; padding: 0 1rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .25rem;
+         text-align: center; font: 15px/1.25 -apple-system, "Avenir Next", "Segoe UI", sans-serif; color: #fff; background: #000; }
+  #cue[hidden] { display: none; }
+  #cue b { color: #ffcc66; font-size: 12px; letter-spacing: .25em; }
+  #cue i { color: #8a93a3; font-size: 12px; font-style: normal; }
+</style>
+</head>
+<body>
+<video muted playsinline preload="auto"></video>
+<video muted playsinline preload="auto"></video>
+<video muted playsinline preload="auto"></video>
+<div id="cue" hidden><b></b><span></span><i></i></div>
+<script src="scenes.js"></script>
+<script>
+  const all = [...document.querySelectorAll('video')], pair = all.slice(0, 2);       // two take turns at each press
+  let spare = all[2];                                     // the third waits at the first picture of the round that runs, to take it over at its end
+  const cue = document.getElementById('cue'), REVIEW = !!SCENES[0].cue;      // a copy to look through has her words in scenes.js; the event's page has none and shows nothing
+  cue.hidden = !REVIEW; document.body.classList.toggle('review', REVIEW);
+  let shown = 0, at = -1, ready = -1, busy = false;       // which of the two is seen; which visual it shows; which visual the hidden one holds
+  const WALL = 4.5; let squeezed = false;                 // S: the page laid out at the wall's shape (4608 x 1024) and squeezed into the window, for a box that stretches this computer's picture over the wall
+  const squeeze = () => { const b = document.body.style, w = WALL * innerHeight; b.width = squeezed ? w + 'px' : ''; b.transformOrigin = '0 0'; b.transform = squeezed ? `scaleX(${innerWidth / w})` : ''; };      // (a body with a transform holds the videos: they fill its box, not the window)
+  const DIRS = typeof SHAPES === 'undefined' ? null : SHAPES, forShape = () => { const s = squeezed ? WALL : innerWidth / innerHeight; return s >= 3 ? 3 : s >= 1.9 ? 2 : 1; };
+  let dir = DIRS ? DIRS[forShape()] : '', byHand = false;       // the folder of the visuals made for this screen's shape ('' = beside this page)
+  const load = (v, n) => { v.src = dir + SCENES[n].file; v.all = !!SCENES[n].loop; v.from = SCENES[n].from || 0; v.back = false; v.load(); };      // all: the whole video is the round (the browser's own loop is not used: see below); back: it stands at the round's first picture
+  // A visual's round (all of it: loop; from a second on: from) begins again without a stop: the third video holds the
+  // same file, paused at the round's first picture, and takes the place of the one that is seen at its end; then that
+  // one is the third. (A jump back at the end stands still for as long as the jump takes: a second and more where the
+  // key picture lies far before "from". It stays as the net, should the third not be ready. The browser's own loop
+  // was measured too, 21 Dec: about as good in one browser, a longer step in the other.)
+  // A video that is shown the moment it starts can give one black picture (seen 21 Dec, twice in some thirty first
+  // hand-overs: the browser keeps no picture ready for a video nobody sees, least of all one that has stood for long).
+  // So the third is woken by a real jump a few seconds before its turn, is drawn from then on (1 in 500, over the one
+  // that is seen: it changes nothing there), and the one it replaces stays behind it for a moment.
+  const round = v => v.all || v.from, set = v => spare.src === v.src && spare.back && spare.readyState > 1 && !spare.seeking;
+  function relay(i) {
+    const v = pair[i]; spare.className = 'under'; v.className = 'back'; spare.play().catch(() => {}); v.pause(); v.back = false; pair[i] = spare; spare = v;
+    setTimeout(() => v.className === 'back' && (v.className = ''), 300);
+  }
+  all.forEach(v => v.addEventListener('ended', () => {
+    if (!pair.includes(v) || !round(v) || !v.className) return;                    // (the third's own end, told late; a visual that rests on its last picture; one that is not seen any more)
+    if (v.className === 'under' && set(v)) relay(pair.indexOf(v));                 // the watch below came too late: the third takes over now
+    else { v.currentTime = v.from; v.play().catch(() => {}); }                     // the net: it jumps back to the round's first picture itself
+  }));
+  (function watch() {
+    const i = pair.findIndex(v => v.className === 'under'), v = pair[i];           // the one that is seen (also while the next visual melts in over it)
+    if (v && round(v) && spare.src === v.src) {
+      const left = v.duration - v.currentTime;
+      if (left < 4 && !spare.back && spare.className !== 'back') { spare.currentTime = v.from + .001; spare.back = true; spare.className = 'next'; }      // a few seconds before its turn: to the round's first picture (never onto the very time it stands at: a browser may skip such a jump, and the jump is what wakes it)
+      if (left < 0.03 && set(v)) relay(i);                                         // (the screen is a picture or two behind this clock: it shows the round's last pictures now)
+    }
+    requestAnimationFrame(watch);
+  })();
+  let ahead = 0.15;                                       // seconds a synced visual aims ahead of the one before it (the time its jump took last time)
+  function go(n) {
+    if (busy || n < 0 || n >= SCENES.length || n === at) return;
+    const next = pair[1 - shown], melt = SCENES[n].melt || 1;
+    // sync: this visual and the one before it are one footage with one clock, only the words differ: the new one comes in
+    // at the old one's time and the background goes on (the same on the step back from a synced visual to the one before it)
+    const one = at >= 0 && (n === at + 1 ? SCENES[n].sync : n === at - 1 && SCENES[at].sync);
+    if (ready !== n) load(next, n);                       // a step back, or a jump: it is loaded now (a blink of a wait)
+    busy = true;
+    const start = () => {
+      const old = pair[shown];                            // (asked only now: a round's hand-over may have changed which video it is)
+      next.play().catch(() => {});
+      old.className = 'under';
+      next.style.setProperty('--melt', melt + 's'); next.className = 'over';
+      shown = 1 - shown; at = n;
+      if (REVIEW) { cue.children[0].textContent = `PRESS ${n + 1} OF ${SCENES.length}`; cue.children[1].textContent = SCENES[n].cue; cue.children[2].textContent = n + 1 < SCENES.length ? 'tap anywhere for the next one' : 'the last one: tap to start again'; }
+      setTimeout(() => {                                  // the melt is over: the old one goes and holds the visual after this one, ready for the next press
+        const old = pair[1 - shown];
+        old.className = ''; old.pause(); next.className = 'under';
+        spare.className = ''; spare.back = false;         // (the third stood ready for the old one's round, or stood behind it)
+        ready = n + 1 < SCENES.length ? n + 1 : -1;
+        if (ready >= 0) load(old, ready);
+        if (round(next)) load(spare, n);                  // the third takes this visual too, for its round
+        busy = false;
+      }, melt * 1000 + 50);
+    };
+    if (!one) { next.currentTime = 0; return start(); }
+    const old = pair[shown], R = old.duration - old.from, t0 = performance.now();
+    let t = old.currentTime + ahead, done = false;        // a little ahead of the old one: the jump takes a moment, and the melt starts when the old one has come there
+    if (t > old.duration - 0.05) t = round(old) ? t - R : old.duration - 0.05;       // past the end: the same moment in the round's next turn (a visual that rests at its end: its last picture)
+    next.currentTime = t;
+    const begin = () => {                                 // the jump is done: only now the melt may start, or the picture the video stood at would show through it (1.5 s: the net for a video that never tells)
+      if (done) return; done = true;
+      ahead = Math.min(Math.max((performance.now() - t0) / 1000 + .05, .15), .6);
+      const now = pair[shown]; let lead = next.currentTime - now.currentTime;
+      if (round(now)) lead = ((lead % R) + R) % R;
+      setTimeout(start, lead < 1 ? lead * 1000 : 0);      // (the jump took longer than it aimed ahead: at once, a little behind)
+    };
+    next.addEventListener('seeked', begin, { once: true }); setTimeout(begin, 1500);
+  }
+  function turn(d) {          // another shape's visuals: the visual that stands melts into the same one from that folder
+    if (busy || !d || d === dir) return;
+    dir = d; const n = at; at = -1; ready = -1; go(n);
+  }
+  const fit = () => { if (DIRS && !byHand) busy ? setTimeout(fit, 200) : turn(DIRS[forShape()]); };      // (inside a melt: right after it. The page opens with a melt, and a window may reach its full size in that second)
+  addEventListener('resize', () => { squeeze(); fit(); });                      // a window that goes to the full screen after loading: the choice follows
+  // Some browsers (Safari, by its Auto-Play setting) hold a video until somebody touches the page: then the first press
+  // or click starts the visual that stands there, and only the press after it moves on.
+  const held = () => { const v = pair[shown]; if (!v.paused || v.ended || v.currentTime > 0) return false; v.play().catch(() => {}); return true; };
+  console.assert(Array.isArray(SCENES) && SCENES.length > 0 && SCENES.every(s => s.file), 'scenes.js must list the visuals');
+  go(0);
+  let woke = REVIEW;                                      // the first click only wakes the page (a browser wants one before keys reach it): it never moves on (in a copy to look through every tap moves on)
+  addEventListener('click', () => { if (!woke) { woke = true; held(); } else held() || go(REVIEW && at + 1 === SCENES.length ? 0 : at + 1); });
+  addEventListener('keydown', e => {
+    woke = true;
+    if (held()) return e.preventDefault();
+    if ([' ', 'Enter', 'PageDown', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(at + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(at - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (DIRS && DIRS[e.key]) { byHand = true; turn(DIRS[e.key]); }
+    else if (e.key === 's' || e.key === 'S') { squeezed = !squeezed; squeeze(); byHand = false; fit(); }
+    else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+  });
+  let still;
+  const moved = () => { document.body.classList.remove('idle'); clearTimeout(still); still = setTimeout(() => document.body.classList.add('idle'), 2500); };
+  addEventListener('mousemove', moved);
+  moved();
+</script>
+</body>
+</html>
